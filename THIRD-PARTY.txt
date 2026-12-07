@@ -1,0 +1,26 @@
+VPN Бюро — сторонние части и их лицензии
+=========================================
+
+Внутри приложения (Contents/Resources/engine) лежат чужие программы и данные. Они не изменены.
+
+1. Xray-core, версия {XRAY_VERSION}
+   Что это: движок VPN (файл engine/xray).
+   Лицензия: Mozilla Public License 2.0 (MPL-2.0) — полный текст в файле LICENSE-Xray рядом.
+   Исходный код: https://github.com/XTLS/Xray-core/tree/{XRAY_VERSION}
+   Откуда взят: официальные сборки https://github.com/XTLS/Xray-core/releases/tag/{XRAY_VERSION}
+   (Xray-macos-64.zip и Xray-macos-arm64-v8a.zip, суммы SHA-256 сверены с файлами .dgst).
+   Две сборки — для Intel и для Apple — склеены в один файл программой lipo; сам код не менялся.
+
+2. geoip.dat и geosite.dat
+   Что это: списки адресов и доменов по странам — по ним сайты России идут напрямую.
+   Взяты из того же официального архива Xray-core {XRAY_VERSION}. Их собирает проект
+   XTLS/Xray-rules-dat: https://github.com/XTLS/Xray-rules-dat (лицензия GPL-3.0;
+   инструменты GeoSite — MIT). Исходники и порядок сборки:
+     https://github.com/XTLS/Xray-rules-dat/blob/geoip/README.md
+     https://github.com/XTLS/Xray-rules-dat/blob/geosite/README.md
+   Данные:
+     • GeoIP — IP address data powered by IPinfo (https://ipinfo.io/lite), лицензия CC BY-SA 4.0;
+     • GeoSite — v2fly/domain-list-community (https://github.com/v2fly/domain-list-community), MIT.
+
+Всё остальное в приложении (значок, окно, скрипты engine/update.sh, engine/proxy-guard-install.sh,
+server/server-setup.sh) написано для VPN Бюро.
