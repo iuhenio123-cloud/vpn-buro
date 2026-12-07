@@ -122,8 +122,10 @@ bash build.sh
 
 ## Сторонние части
 
-- [Xray-core](https://github.com/XTLS/Xray-core): MPL-2.0. В приложение вложена официальная сборка без изменений.
-- `geoip.dat` и `geosite.dat` из [XTLS/Xray-rules-dat](https://github.com/XTLS/Xray-rules-dat): GPL-3.0.
+- [Xray-core](https://github.com/XTLS/Xray-core): MPL-2.0. В приложение вложена официальная сборка без изменений,
+  версия [v26.7.28](https://github.com/XTLS/Xray-core/releases/tag/v26.7.28): это последний выпуск, который запускается
+  на macOS 12 (с v26.9.9 Xray собирается на Go 1.27 и требует macOS 13). Сервер при этом может стоять на любой свежей версии.
+- `geoip.dat` и `geosite.dat` из [XTLS/Xray-rules-dat](https://github.com/XTLS/Xray-rules-dat) (взяты из официального архива Xray v26.11.9): GPL-3.0.
   Данные: IP address data powered by [IPinfo](https://ipinfo.io/lite) (CC BY-SA 4.0),
   [v2fly/domain-list-community](https://github.com/v2fly/domain-list-community) (MIT).
 

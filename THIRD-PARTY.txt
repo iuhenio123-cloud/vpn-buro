@@ -13,7 +13,8 @@ VPN Бюро — сторонние части и их лицензии
 
 2. geoip.dat и geosite.dat
    Что это: списки адресов и доменов по странам — по ним сайты России идут напрямую.
-   Взяты из того же официального архива Xray-core {XRAY_VERSION}. Их собирает проект
+   Взяты из официального архива Xray-core {GEO_VERSION} (Xray-macos-64.zip, сумма сверена с .dgst):
+   https://github.com/XTLS/Xray-core/releases/tag/{GEO_VERSION}. Их собирает проект
    XTLS/Xray-rules-dat: https://github.com/XTLS/Xray-rules-dat (лицензия GPL-3.0;
    инструменты GeoSite — MIT). Исходники и порядок сборки:
      https://github.com/XTLS/Xray-rules-dat/blob/geoip/README.md

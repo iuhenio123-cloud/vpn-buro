@@ -7,7 +7,13 @@ set -e
 HERE="$(cd "$(dirname "$0")" && pwd)"
 B="$HOME/Library/Caches/vpn-buro-build"
 APP="$B/VPN Бюро.app"
-ENGINE_SRC="${ENGINE_SRC:-$(bash "$HERE/tools/fetch-engine.sh" "${XRAY_TAG:-v26.11.9}")}"
+# Xray v26.7.28 — последний выпуск, который запускается на macOS 12 (собран на Go 1.26; с v26.9.9 нужен macOS 13).
+# В нём уже есть маршруты и шлюз TUN на macOS (режим «весь трафик»). Новее ставить, только если отказаться от macOS 12.
+# geoip.dat и geosite.dat — из архива более нового Xray (GEO_TAG): там они от XTLS/Xray-rules-dat (данные IPinfo,
+# см. THIRD-PARTY.txt), а в архивах до v26.10 — от другого проекта, на данных MaxMind. Формат у них общий.
+GEO_SRC="${GEO_SRC:-$(bash "$HERE/tools/fetch-engine.sh" "${GEO_TAG:-v26.11.9}")}"
+ENGINE_SRC="${ENGINE_SRC:-$(bash "$HERE/tools/fetch-engine.sh" "${XRAY_TAG:-v26.7.28}")}"
+GV=$(cat "$GEO_SRC/VERSION" 2>/dev/null || echo "?")
 XV=$(cat "$ENGINE_SRC/VERSION" 2>/dev/null || echo "?")
 rm -rf "$B"; mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 # -runtime-compatibility-version none: в CommandLineTools на macOS 27 нет Intel-версий библиотек совместимости;
@@ -21,10 +27,15 @@ cp "$HERE/src/Info.plist" "$APP/Contents/Info.plist"
 [ -f "$HERE/src/AppIcon.icns" ] && cp "$HERE/src/AppIcon.icns" "$APP/Contents/Resources/"
 mkdir -p "$APP/Contents/Resources/server" && cp "$HERE/server/server-setup.sh" "$APP/Contents/Resources/server/"   # «Свой сервер»
 EN="$APP/Contents/Resources/engine"; mkdir -p "$EN"
-cp "$ENGINE_SRC/xray" "$ENGINE_SRC/geoip.dat" "$ENGINE_SRC/geosite.dat" "$ENGINE_SRC/LICENSE-Xray" \
+cp "$ENGINE_SRC/xray" "$GEO_SRC/geoip.dat" "$GEO_SRC/geosite.dat" "$ENGINE_SRC/LICENSE-Xray" \
    "$HERE/engine/update.sh" "$HERE/engine/proxy-guard-install.sh" "$HERE/engine/tun-helper.sh" "$EN/"
-sed "s/{XRAY_VERSION}/$XV/g" "$HERE/THIRD-PARTY.txt" > "$EN/THIRD-PARTY.txt"
+sed -e "s/{XRAY_VERSION}/$XV/g" -e "s/{GEO_VERSION}/$GV/g" "$HERE/THIRD-PARTY.txt" > "$EN/THIRD-PARTY.txt"
 chmod 755 "$EN/xray" "$EN/update.sh" "$EN/tun-helper.sh"
+# Обещаем macOS 12: движок, который на ней не запустится, в сборку не пускаем.
+for a in x86_64 arm64; do
+  m=$(vtool -arch $a -show-build "$EN/xray" | awk '/minos/{print $2}')
+  [ "${m%%.*}" -le 12 ] || { echo "Xray $XV ($a) требует macOS $m, а приложение обещает 12 — возьмите XRAY_TAG не новее v26.7.28"; exit 1; }
+done
 echo "движок внутри: Xray $XV ($(du -sh "$EN" | cut -f1))"
 codesign --force --sign - --timestamp=none "$APP"
 codesign --verify --strict "$APP" && echo "подпись ок"

@@ -108,6 +108,8 @@ why() {
     *) echo "движок TUN: $(printf '%s' "$l" | sed 's/.*Failed to start: //' | cut -c1-140)" ;;
   esac
 }
+# Пауза, которую прерывает TERM: bash выполняет trap только после обычной команды, а с «sleep & wait» — сразу.
+nap() { sleep "$1" & wait $! 2>/dev/null; }
 say() { [ "$*" != "$LAST" ] && { status "$@"; LAST="$*"; logger -t vpnburo-tun "$*"; }; }
 
 run_service() {
@@ -124,7 +126,7 @@ run_service() {
         wait "$PID" 2>/dev/null; PID=""; HASH=""
         [ $(( $(date +%s) - STARTED )) -gt 60 ] && FAILS=0
         FAILS=$((FAILS + 1)); say "error $(why)"
-        w=$((FAILS * 3)); [ $w -gt 30 ] && w=30; sleep $w
+        w=$((FAILS * 3)); [ $w -gt 30 ] && w=30; nap $w
       fi
       if [ -z "$PID" ] || [ "$h" != "$HASH" ]; then
         if [ "$h" = "$BAD" ]; then
@@ -136,7 +138,7 @@ run_service() {
           ( umask 077; : > "$R/tun-xray.log" )
           XRAY_LOCATION_ASSET="$E" "$E/xray" run -c "$R/tun.json" >>"$R/tun-xray.log" 2>&1 &
           PID=$!; HASH=$h; STARTED=$(date +%s)
-          sleep 2
+          nap 2
           if kill -0 "$PID" 2>/dev/null; then dns_set; say "up"; else say "error $(why)"; fi   # PID остаётся — ниже перезапуск с паузой
         else
           BAD=$h
@@ -148,7 +150,7 @@ run_service() {
       if [ -n "$PID" ]; then stop_xray; dns_restore; fi
       say off
     fi
-    sleep 2
+    nap 2
   done
 }
 

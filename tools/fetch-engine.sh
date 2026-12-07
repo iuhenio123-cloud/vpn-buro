@@ -1,7 +1,7 @@
 #!/bin/bash
 # Движок для приложения: официальные сборки Xray-core (github.com/XTLS/Xray-core) для Intel и Apple,
 # сверка SHA-256 по их файлам .dgst, склейка в один «универсальный» файл (Rosetta не нужен).
-# geoip.dat и geosite.dat — из того же архива Xray. Лицензии кладутся рядом (THIRD-PARTY.txt).
+# geoip.dat и geosite.dat — из того же архива Xray; какие из них кладутся в приложение, решает build.sh (GEO_TAG).
 #
 #   bash tools/fetch-engine.sh [версия, например v26.11.9]   — по умолчанию последняя
 # Результат: ~/Library/Caches/vpn-buro-engine/<версия>/ (xray, geoip.dat, geosite.dat, LICENSE-Xray, VERSION)

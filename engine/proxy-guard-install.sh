@@ -82,6 +82,7 @@ if [ -n "$D" ] && [ -x "$D/xray" ] && [ -f "$D/tun-helper.sh" ]; then
  <key>ProgramArguments</key><array><string>/bin/bash</string><string>$G/tun-helper.sh</string><string>run</string><string>$D</string></array>
  <key>RunAtLoad</key><true/><key>KeepAlive</key><true/>
  <key>ThrottleInterval</key><integer>5</integer>
+ <key>ExitTimeOut</key><integer>40</integer>
 </dict></plist>
 EOF
   chown root:wheel /Library/LaunchDaemons/app.vpnburo.tun.plist
